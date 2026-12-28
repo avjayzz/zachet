@@ -1,0 +1,51 @@
+def read_temperatures() -> list[int]:
+    """Считывает целые значения температуры до пустой строки."""
+    temperatures = []
+    print("Вводите целые значения температуры по одному в строке (Enter — завершить):")
+
+    while True:
+        raw_input = input().strip()
+        if not raw_input:
+            if not temperatures:
+                print("Ошибка: нужно ввести хотя бы одно измерение. Попробуйте снова:")
+                continue
+            break
+
+        try:
+            temp = int(raw_input)
+            temperatures.append(temp)
+        except ValueError:
+            print("Ошибка: введите целое число.")
+
+    return temperatures
+
+
+def get_max_negative_streak(temperatures: list[int]) -> int:
+    """Находит длину самой длинной серии отрицательных температур подряд."""
+    max_streak = 0
+    current_streak = 0
+
+    for temp in temperatures:
+        if temp < 0:
+            current_streak += 1
+            max_streak = max(max_streak, current_streak)
+        else:
+            current_streak = 0
+
+    return max_streak
+
+
+def main() -> None:
+    temperatures = read_temperatures()
+
+    average_temp = sum(temperatures) / len(temperatures)
+    above_average_count = sum(1 for temp in temperatures if temp > average_temp)
+    longest_negative_streak = get_max_negative_streak(temperatures)
+
+    print(f"Средняя температура: {average_temp:.1f}")
+    print(f"Количество измерений выше среднего: {above_average_count}")
+    print(f"Самая длинная серия отрицательных значений: {longest_negative_streak}")
+
+
+if __name__ == "__main__":
+    main()
