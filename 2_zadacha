@@ -1,0 +1,52 @@
+def parse_seats(prompt: str) -> set[int]:
+    """Считывает строку с номерами мест через запятую и возвращает множество."""
+    while True:
+        raw_input = input(prompt).strip()
+        if not raw_input:
+            return set()
+
+        parts = [part.strip() for part in raw_input.split(",")]
+        seats = set()
+        is_valid = True
+
+        for part in parts:
+            try:
+                seat_num = int(part)
+                if seat_num <= 0:
+                    print("Ошибка: номера мест должны быть положительными числами.")
+                    is_valid = False
+                    break
+                seats.add(seat_num)
+            except ValueError:
+                print(f"Ошибка: '{part}' не является целым числом.")
+                is_valid = False
+                break
+
+        if is_valid:
+            return seats
+
+
+def main() -> None:
+    all_seats = parse_seats("Введите все места в зале через запятую: ")
+    if not all_seats:
+        print("Ошибка: список всех мест в зале не может быть пустым.")
+        return
+
+    booked_seats = parse_seats("Введите забронированные места через запятую: ")
+    paid_seats = parse_seats("Введите оплаченные места через запятую: ")
+
+    # Оставляем только те места, которые действительно существуют в зале
+    if not (booked_seats <= all_seats and paid_seats <= all_seats):
+        print("Предупреждение: указаны места, которых нет в зале. Они будут проигнорированы.")
+        booked_seats &= all_seats
+        paid_seats &= all_seats
+
+    booked_not_paid = sorted(booked_seats - paid_seats)
+    free_seats = sorted(all_seats - booked_seats - paid_seats)
+
+    print("Забронированы, но не оплачены:", *booked_not_paid if booked_not_paid else ["нет"])
+    print("Не забронированы и не оплачены:", *free_seats if free_seats else ["нет"])
+
+
+if __name__ == "__main__":
+    main()
