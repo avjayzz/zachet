@@ -1,0 +1,44 @@
+def validate_matrix(matrix: list[list[int]]) -> bool:
+    """Проверяет, что матрица не пуста и является прямоугольной."""
+    if not matrix or not matrix[0]:
+        return False
+    row_length = len(matrix[0])
+    return all(len(row) == row_length for row in matrix)
+
+
+def find_most_stable_team(scores: list[list[int]]) -> int:
+    """Возвращает номер команды с наименьшей разницей между max и min баллами."""
+    # enumerate(scores, start=1) даёт пары (номер_команды, список_баллов)
+    # При равенстве разниц min() автоматически вернёт первый встретившийся элемент
+    best_team, _ = min(
+        enumerate(scores, start=1),
+        key=lambda item: max(item[1]) - min(item[1]),
+    )
+    return best_team
+
+
+def count_consistent_teams(scores: list[list[int]], min_score: int = 5) -> int:
+    """Считает количество команд, набравших не менее min_score баллов в каждом туре."""
+    qualified_teams = list(
+        filter(lambda team_scores: all(score >= min_score for score in team_scores), scores)
+    )
+    return len(qualified_teams)
+
+
+def main() -> None:
+    scores_matrix = [,   # Команда 1: разница 3, все >= 5 (подходит),   # Команда 2: разница 5, есть 4 (< 5),   # Команда 3: разница 3 (равна 1-й, но та раньше), все >= 5 (подходит),  # Команда 4: разница 5, все >= 5 (подходит)
+    ]
+
+    if not validate_matrix(scores_matrix):
+        print("Ошибка: задана пустая или непрямоугольная матрица.")
+        return
+
+    most_stable_team = find_most_stable_team(scores_matrix)
+    consistent_teams_count = count_consistent_teams(scores_matrix, min_score=5)
+
+    print(f"Номер команды с наименьшим разбросом баллов: {most_stable_team}")
+    print(f"Количество команд, набравших не менее 5 баллов в каждом туре: {consistent_teams_count}")
+
+
+if __name__ == "__main__":
+    main()
